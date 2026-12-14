@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nagios Web UI",
+        "description": "Connect to a Nagios Web UI (1.3 or later). On the Nagios server, make an API token with `python -m app token add homeassistant --role operator` (a `viewer` token reads only; the actions need an `operator` token).",
+        "data": {
+          "url": "URL",
+          "api_token": "API token",
+          "verify_ssl": "Verify the certificate",
+          "ca_pem": "Certificate authority (PEM)"
+        },
+        "data_description": {
+          "url": "The Nagios Web UI's address, with its path, for example https://192.168.103.52/nagios4",
+          "api_token": "The token printed by `python -m app token add` (it starts with nagweb_).",
+          "verify_ssl": "Leave on. Turn off only to test: the connection is then open to impersonation.",
+          "ca_pem": "The Nagios Web UI's own CA certificate (the contents of /etc/nagweb/tls/ca.pem), when its certificate is not signed by a public authority."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New API token",
+        "description": "The Nagios Web UI at {url} refused the API token. Enter a new one.",
+        "data": {
+          "api_token": "API token"
+        },
+        "data_description": {
+          "api_token": "The token printed by `python -m app token add` (it starts with nagweb_)."
+        }
+      },
+      "reconfigure": {
+        "title": "Nagios Web UI",
+        "description": "Change the address or the certificate settings. The API token is kept.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify the certificate",
+          "ca_pem": "Certificate authority (PEM)"
+        },
+        "data_description": {
+          "url": "The Nagios Web UI's address, with its path, for example https://192.168.103.52/nagios4",
+          "verify_ssl": "Leave on. Turn off only to test: the connection is then open to impersonation.",
+          "ca_pem": "The Nagios Web UI's own CA certificate (the contents of /etc/nagweb/tls/ca.pem), when its certificate is not signed by a public authority."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an http:// or https:// address.",
+      "invalid_ca": "The certificate authority is not a valid PEM certificate.",
+      "invalid_auth": "The API token was refused.",
+      "ssl_error": "The server's certificate was refused. Paste the Nagios Web UI's CA certificate, or check the address matches the certificate.",
+      "host_not_allowed": "The Nagios Web UI does not answer to this name or address: use one in its NAGWEB_PUBLIC_HOST setting.",
+      "cannot_connect": "Cannot reach the Nagios Web UI's API at this address (version 1.3 or later is needed).",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Nagios Web UI is already set up.",
+      "reauth_successful": "The new token works.",
+      "reconfigure_successful": "The settings were changed."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "status_stale": {
+        "name": "Status not updating"
+      },
+      "host_problem": {
+        "name": "Problem"
+      },
+      "service_problem": {
+        "name": "{service}"
+      }
+    },
+    "sensor": {
+      "host_problems": {
+        "name": "Host problems"
+      },
+      "unhandled_host_problems": {
+        "name": "Unhandled host problems"
+      },
+      "service_problems": {
+        "name": "Service problems"
+      },
+      "unhandled_service_problems": {
+        "name": "Unhandled service problems"
+      },
+      "services_critical": {
+        "name": "Services critical"
+      },
+      "services_warning": {
+        "name": "Services warning"
+      },
+      "services_unknown": {
+        "name": "Services unknown"
+      },
+      "hosts_total": {
+        "name": "Hosts"
+      },
+      "services_total": {
+        "name": "Services"
+      },
+      "host_state": {
+        "name": "State",
+        "state": {
+          "up": "Up",
+          "down": "Down",
+          "unreachable": "Unreachable",
+          "pending": "Pending"
+        }
+      },
+      "service_state": {
+        "name": "{service} state",
+        "state": {
+          "ok": "OK",
+          "warning": "Warning",
+          "critical": "Critical",
+          "unknown": "Unknown",
+          "pending": "Pending"
+        }
+      },
+      "host_output": {
+        "name": "Output"
+      },
+      "service_output": {
+        "name": "{service} output"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The Nagios Web UI refused the API token."
+    },
+    "cannot_connect": {
+      "message": "Cannot read the Nagios Web UI: {error}"
+    },
+    "invalid_ca": {
+      "message": "The stored certificate authority is not a valid PEM certificate: reconfigure the integration."
+    },
+    "not_a_nagweb_entity": {
+      "message": "{entity_id} is not an entity of the Nagios Web UI integration."
+    },
+    "not_loaded": {
+      "message": "The Nagios Web UI of {entity_id} is not loaded."
+    },
+    "not_a_host_or_service": {
+      "message": "{entity_id} is not a host's or a service's entity."
+    },
+    "read_only_token": {
+      "message": "The API token {name} is a viewer token: actions need an operator token."
+    },
+    "command_refused": {
+      "message": "Nagios Web UI refused the command for {target}: {error}"
+    },
+    "command_failed": {
+      "message": "Could not send the command for {target}: {error}"
+    }
+  },
+  "services": {
+    "recheck": {
+      "name": "Re-check",
+      "description": "Runs the checks of hosts or services now.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        },
+        "all_services": {
+          "name": "All services",
+          "description": "For a host: also re-check every one of its services."
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Acknowledge problem",
+      "description": "Marks a host's or service's problem as known: notifications stop until it recovers.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        },
+        "comment": {
+          "name": "Comment",
+          "description": "Why the problem is acknowledged."
+        },
+        "sticky": {
+          "name": "Sticky",
+          "description": "Keep the acknowledgement through state changes until the host or service is OK again."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Tell the contacts about the acknowledgement."
+        },
+        "persistent": {
+          "name": "Keep comment",
+          "description": "Keep the comment through a Nagios restart."
+        }
+      }
+    },
+    "remove_acknowledgement": {
+      "name": "Remove acknowledgement",
+      "description": "Notifications resume for the problem.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        }
+      }
+    },
+    "schedule_downtime": {
+      "name": "Schedule downtime",
+      "description": "A fixed downtime: no notifications while it lasts.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        },
+        "comment": {
+          "name": "Comment",
+          "description": "Why the downtime."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long, in minutes."
+        },
+        "start": {
+          "name": "Start",
+          "description": "When it starts; now when left empty."
+        },
+        "include_services": {
+          "name": "Include services",
+          "description": "For a host: its services get the same downtime."
+        }
+      }
+    },
+    "enable_notifications": {
+      "name": "Turn notifications on",
+      "description": "Turns on Nagios's notifications for hosts or services.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        }
+      }
+    },
+    "disable_notifications": {
+      "name": "Turn notifications off",
+      "description": "Turns off Nagios's notifications for hosts or services.",
+      "fields": {
+        "entity_id": {
+          "name": "Hosts or services",
+          "description": "One or more of this integration's host or service entities (any entity of a host or service names it)."
+        }
+      }
+    }
+  }
+}

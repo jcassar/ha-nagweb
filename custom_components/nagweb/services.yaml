@@ -1,0 +1,69 @@
+recheck:
+  fields:
+    entity_id: &entities
+      required: true
+      selector:
+        entity:
+          multiple: true
+          integration: nagweb
+          domain:
+            - binary_sensor
+            - sensor
+    all_services:
+      default: false
+      selector:
+        boolean:
+
+acknowledge:
+  fields:
+    entity_id: *entities
+    comment: &comment
+      required: true
+      example: "Known issue, replacing the disk"
+      selector:
+        text:
+    sticky:
+      default: true
+      selector:
+        boolean:
+    notify:
+      default: false
+      selector:
+        boolean:
+    persistent:
+      default: false
+      selector:
+        boolean:
+
+remove_acknowledgement:
+  fields:
+    entity_id: *entities
+
+schedule_downtime:
+  fields:
+    entity_id: *entities
+    comment: *comment
+    duration:
+      required: true
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 527040
+          unit_of_measurement: min
+          mode: box
+    start:
+      selector:
+        datetime:
+    include_services:
+      default: false
+      selector:
+        boolean:
+
+enable_notifications:
+  fields:
+    entity_id: *entities
+
+disable_notifications:
+  fields:
+    entity_id: *entities

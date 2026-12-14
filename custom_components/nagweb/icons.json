@@ -1,0 +1,83 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "status_stale": {
+        "default": "mdi:timer-sand-complete"
+      }
+    },
+    "sensor": {
+      "host_problems": {
+        "default": "mdi:server-network-off"
+      },
+      "unhandled_host_problems": {
+        "default": "mdi:server-network-off"
+      },
+      "service_problems": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "unhandled_service_problems": {
+        "default": "mdi:alert-circle"
+      },
+      "services_critical": {
+        "default": "mdi:alert-octagon"
+      },
+      "services_warning": {
+        "default": "mdi:alert"
+      },
+      "services_unknown": {
+        "default": "mdi:help-circle-outline"
+      },
+      "hosts_total": {
+        "default": "mdi:server"
+      },
+      "services_total": {
+        "default": "mdi:format-list-checks"
+      },
+      "host_state": {
+        "default": "mdi:server",
+        "state": {
+          "up": "mdi:server",
+          "down": "mdi:server-off",
+          "unreachable": "mdi:server-network-off",
+          "pending": "mdi:timer-sand"
+        }
+      },
+      "service_state": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "ok": "mdi:check-circle-outline",
+          "warning": "mdi:alert",
+          "critical": "mdi:alert-octagon",
+          "unknown": "mdi:help-circle-outline",
+          "pending": "mdi:timer-sand"
+        }
+      },
+      "host_output": {
+        "default": "mdi:text-box-outline"
+      },
+      "service_output": {
+        "default": "mdi:text-box-outline"
+      }
+    }
+  },
+  "services": {
+    "recheck": {
+      "service": "mdi:refresh"
+    },
+    "acknowledge": {
+      "service": "mdi:check-decagram"
+    },
+    "remove_acknowledgement": {
+      "service": "mdi:close-octagon-outline"
+    },
+    "schedule_downtime": {
+      "service": "mdi:calendar-clock"
+    },
+    "enable_notifications": {
+      "service": "mdi:bell"
+    },
+    "disable_notifications": {
+      "service": "mdi:bell-off"
+    }
+  }
+}

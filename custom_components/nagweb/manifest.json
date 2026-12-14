@@ -1,0 +1,13 @@
+{
+  "domain": "nagweb",
+  "name": "Nagios Web UI",
+  "codeowners": ["@jcassar"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/jcassar/ha-nagweb",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/jcassar/ha-nagweb/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
