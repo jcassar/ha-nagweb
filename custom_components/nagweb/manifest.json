@@ -1,6 +1,7 @@
 {
   "domain": "nagweb",
   "name": "Nagios Web UI",
+  "categories": ["computers_network.monitoring"],
   "codeowners": ["@jcassar"],
   "config_flow": true,
   "dependencies": [],
