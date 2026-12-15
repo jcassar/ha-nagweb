@@ -1,0 +1,39 @@
+name: nagweb-api install
+
+# docs/server.md's install, as written, on a fresh Ubuntu with the distribution's Nagios Core (nagios4), then the
+# integration's own client against it: every command, and Nagios applying it (server/tests/e2e_install.py).
+
+on:
+  push:
+    paths:
+      - "server/**"
+      - "docs/server.md"
+      - "custom_components/nagweb/api.py"
+      - ".github/workflows/server-e2e.yaml"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install on Ubuntu 24.04 + nagios4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Nagios Core from the distribution
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q nagios4 monitoring-plugins
+          sudo systemctl enable --now nagios4
+          systemctl is-active nagios4
+      # The integration's client runs under the Python Home Assistant uses (3.13: strict certificate checks).
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install aiohttp
+      - name: Install nagweb-api as docs/server.md says, then test it
+        run: python server/tests/e2e_install.py
