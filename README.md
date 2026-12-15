@@ -16,6 +16,11 @@ Set up in a few minutes. No YAML.
 [![Home Assistant 2026.2 or newer](https://img.shields.io/badge/Home%20Assistant-2026.2%2B-41bdf5.svg)](https://github.com/jcassar/ha-nagweb/blob/main/docs/installation.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/jcassar/ha-nagweb/blob/main/LICENSE)
 
+![A Nagios host in Home Assistant: its device, its problem and state sensors, one service critical.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_device.png)
+
+This is a Nagios host in Home Assistant: one device, with a problem sensor and a state for the host and for each
+of its services. [Devices and entities](https://github.com/jcassar/ha-nagweb/blob/main/docs/entities.md)
+
 ## Sound familiar?
 
 - The file server's disk filled up on Friday. You found out on Monday.
