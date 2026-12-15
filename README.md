@@ -16,7 +16,7 @@ Set up in a few minutes. No YAML.
 [![Home Assistant 2026.2 or newer](https://img.shields.io/badge/Home%20Assistant-2026.2%2B-41bdf5.svg)](https://github.com/jcassar/ha-nagweb/blob/main/docs/installation.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/jcassar/ha-nagweb/blob/main/LICENSE)
 
-![A Nagios host in Home Assistant: its device, its problem and state sensors, one service critical.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_device.png)
+![The Nagios card in a Home Assistant dashboard, after a tap on Critical: the count tiles, the problems over 24 hours and 7 days, and the four critical services with their HOST DOWN, ACK and NOTIF OFF flags and their output.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_dashboard.png)
 
 This is a Nagios host in Home Assistant: one device, with a problem sensor and a state for the host and for each
 of its services. [Devices and entities](https://github.com/jcassar/ha-nagweb/blob/main/docs/entities.md)

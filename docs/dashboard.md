@@ -44,7 +44,7 @@ card's Problems tab. The dashboard below uses it for its count tiles.
 
 ## A full dashboard
 
-![The Nagios dashboard: the count tiles, the problems over the last 24 hours and the unhandled ones over 7 days, then the Nagios card.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_dashboard.png)
+![The Nagios dashboard after a tap on Critical: the count tiles, the problems over the last 24 hours and the unhandled ones over 7 days, then the Nagios card listing the four critical services with their flags and output.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_dashboard.png)
 
 Above the card, this dashboard has:
 

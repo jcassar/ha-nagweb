@@ -1,5 +1,7 @@
 # Devices and entities
 
+![A Nagios host in Home Assistant: its device, its problem and state sensors, one service critical.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_device.png)
+
 **One device for the Nagios server**, with:
 
 | Entity | What |
