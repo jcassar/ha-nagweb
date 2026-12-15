@@ -112,10 +112,19 @@ class NagwebObjectEntity(CoordinatorEntity[NagwebCoordinator]):
             link_to_server(self.hass, self.coordinator, self.registry_entry.device_id)
 
 
+def find_device(dev_reg: dr.DeviceRegistry, entry_id: str, ident: str) -> dr.DeviceEntry | None:
+    """This entry's device with the identifier (DOMAIN, ident). Home Assistant 2026.10 deprecates
+    async_get_device (identifiers are unique per config entry only); older versions lack its replacement."""
+    if hasattr(dev_reg, "async_get_device_by_identifier"):
+        return dev_reg.async_get_device_by_identifier((DOMAIN, ident), entry_id)
+    return dev_reg.async_get_device(identifiers={(DOMAIN, ident)})  # pragma: no cover - before 2026.10
+
+
 def link_to_server(hass: HomeAssistant, coordinator: NagwebCoordinator, device_id: str) -> None:
     """Shows a host's device as connected through the Nagios server's device."""
     dev_reg = dr.async_get(hass)
-    server = dev_reg.async_get_device(identifiers={(DOMAIN, coordinator.config_entry.entry_id)})
+    entry_id = coordinator.config_entry.entry_id
+    server = find_device(dev_reg, entry_id, entry_id)
     device = dev_reg.async_get(device_id)
     if server and device and device.id != server.id and device.via_device_id != server.id:
         dev_reg.async_update_device(device.id, via_device_id=server.id)

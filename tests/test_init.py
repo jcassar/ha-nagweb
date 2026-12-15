@@ -18,6 +18,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.nagweb import async_remove_config_entry_device
 from custom_components.nagweb.const import CONF_CA_PEM, DOMAIN, SCAN_INTERVAL
 from custom_components.nagweb.diagnostics import async_get_config_entry_diagnostics
+from custom_components.nagweb.entity import find_device
 
 from .conftest import TOKEN, entry_data, set_status
 
@@ -78,9 +79,9 @@ async def test_setup_and_entities(hass: HomeAssistant, setup_integration: MockCo
 
     # one device per host, under the server's
     dev_reg = dr.async_get(hass)
-    server = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    server = find_device(dev_reg, entry.entry_id, entry.entry_id)
     assert server and server.sw_version == "1.3.0"
-    nas_dev = dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}|nas")})
+    nas_dev = find_device(dev_reg, entry.entry_id, f"{entry.entry_id}|nas")
     assert nas_dev.via_device_id == server.id and nas_dev.name == "nas"
     assert nas_dev.configuration_url == "https://nagios.test/nagios4/host?name=nas"
 
@@ -205,8 +206,8 @@ async def test_hosts_and_services_come_and_go(
     assert hass.states.get("sensor.printer_web_ui_state").state == "ok"
     assert hass.states.get("binary_sensor.garage_cam_problem") is None
     assert hass.states.get("binary_sensor.nas_ping") is None
-    assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}|garage-cam")}) is None
-    assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}|printer")}) is not None
+    assert find_device(dev_reg, entry.entry_id, f"{entry.entry_id}|garage-cam") is None
+    assert find_device(dev_reg, entry.entry_id, f"{entry.entry_id}|printer") is not None
 
     # PING comes back: a new entity again
     set_status(aioclient_mock, status)
@@ -228,15 +229,15 @@ async def test_error_status_removes_nothing(
     assert hass.states.get(f"binary_sensor.{SERVER}_status_not_updating").state == STATE_ON
     assert hass.states.get("binary_sensor.nas_problem").state == STATE_UNAVAILABLE
     dev_reg = dr.async_get(hass)
-    assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{setup_integration.entry_id}|nas")})
+    assert find_device(dev_reg, setup_integration.entry_id, f"{setup_integration.entry_id}|nas")
 
 
 async def test_remove_device(hass: HomeAssistant, setup_integration: MockConfigEntry) -> None:
     """Only a host Nagios no longer lists may be deleted by hand."""
     entry = setup_integration
     dev_reg = dr.async_get(hass)
-    server = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
-    nas = dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}|nas")})
+    server = find_device(dev_reg, entry.entry_id, entry.entry_id)
+    nas = find_device(dev_reg, entry.entry_id, f"{entry.entry_id}|nas")
     old = dev_reg.async_get_or_create(
         config_entry_id=entry.entry_id, identifiers={(DOMAIN, f"{entry.entry_id}|old-host")}
     )
@@ -266,7 +267,7 @@ async def test_no_deprecated_via_device(hass: HomeAssistant, setup_integration: 
     assert "via_device" not in dict(host_device(coordinator, "nas"))
     assert "via_device" not in dict(server_device(coordinator))
     dev_reg = dr.async_get(hass)
-    server = dev_reg.async_get_device(identifiers={(DOMAIN, setup_integration.entry_id)})
+    server = find_device(dev_reg, setup_integration.entry_id, setup_integration.entry_id)
     for host in ("nas", "garage-cam"):
-        dev = dev_reg.async_get_device(identifiers={(DOMAIN, f"{setup_integration.entry_id}|{host}")})
+        dev = find_device(dev_reg, setup_integration.entry_id, f"{setup_integration.entry_id}|{host}")
         assert dev.via_device_id == server.id
