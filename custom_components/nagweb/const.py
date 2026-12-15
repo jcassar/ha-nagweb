@@ -18,3 +18,8 @@ SERVICE_STATES = ["ok", "warning", "critical", "unknown", "pending"]
 
 # The longest downtime the Nagios Web UI accepts, in minutes (a year).
 DOWNTIME_MAX_MINUTES = 366 * 24 * 60
+
+# Sent after every poll of any Nagios server (and when one is unloaded): the card's feed re-sends its data.
+SIGNAL_UPDATE = f"{DOMAIN}_update"
+# Where the card's JavaScript is served.
+CARD_URL = "/nagweb/nagweb-card.js"

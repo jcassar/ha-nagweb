@@ -11,21 +11,26 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
 from .api import NagwebClient, build_ssl
-from .const import CONF_CA_PEM, DOMAIN
+from .const import CONF_CA_PEM, DOMAIN, SIGNAL_UPDATE
 from .coordinator import NagwebConfigEntry, NagwebCoordinator
 from .entity import SEP, host_device_id, parse_unique_id, server_device_fields
+from .frontend import async_register_card
 from .services import async_setup_services
+from .websocket import async_setup_websocket
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Registers the actions."""
+    """Registers the actions, the card's data feed and the card itself."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
+    await async_register_card(hass)
     return True
 
 
@@ -53,6 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NagwebConfigEntry) -> bo
         _async_remove_gone(hass, entry, coordinator)
 
     entry.async_on_unload(coordinator.async_add_listener(_remove_gone))
+    entry.async_on_unload(coordinator.async_add_listener(lambda: async_dispatcher_send(hass, SIGNAL_UPDATE)))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _remove_gone()
     return True
@@ -60,7 +66,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: NagwebConfigEntry) -> bo
 
 async def async_unload_entry(hass: HomeAssistant, entry: NagwebConfigEntry) -> bool:
     """Disconnects."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        # The card drops this server once the entry is no longer loaded.
+        hass.loop.call_soon(async_dispatcher_send, hass, SIGNAL_UPDATE)
+    return unloaded
 
 
 @callback

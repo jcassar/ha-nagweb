@@ -45,6 +45,12 @@ comment, plan an hour of downtime before you reboot the router, or turn the noti
 From a dashboard button, a script or an automation.
 [Actions](https://github.com/jcassar/ha-nagweb/blob/main/docs/actions.md)
 
+**📋 The Nagios pages in a dashboard card.** The **Nagios** card comes with the integration: the overview, the
+problems, the hosts and the services, as tables that look like the Nagios Web UI. You get state pills, ACK, HOST
+DOWN and NOTIF OFF flags, the plugin's output, and filters. Tap a row for its page and its commands. Tap "Critical"
+and you see *which* services are critical, not just how many.
+[Dashboard](https://github.com/jcassar/ha-nagweb/blob/main/docs/dashboard.md)
+
 **🔒 It goes through the front door.** It talks to
 [nagweb-api](https://github.com/jcassar/ha-nagweb/blob/main/docs/server.md), one small file on your Nagios server
 with nothing else to install, with its own API token, over HTTPS, on your LAN. The server checks every command
@@ -92,4 +98,8 @@ Done. Your hosts are in Settings → Devices & services → Nagios Web UI.
   [`server/`](https://github.com/jcassar/ha-nagweb/tree/main/server). Running the Nagios Web UI 1.3 or later? It
   has the same API built in.
 - **Contributing:** start with the [development guide](https://github.com/jcassar/ha-nagweb/blob/main/docs/development.md).
+- **Thanks** to the authors of the cards the example dashboard uses:
+  [button-card](https://github.com/custom-cards/button-card) (the custom-cards team),
+  [ApexCharts Card](https://github.com/RomRider/apexcharts-card) (RomRider) and
+  [mini-graph-card](https://github.com/kalkih/mini-graph-card) (kalkih).
 - **License:** [MIT](https://github.com/jcassar/ha-nagweb/blob/main/LICENSE).
