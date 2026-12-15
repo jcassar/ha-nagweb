@@ -256,3 +256,17 @@ async def test_diagnostics(hass: HomeAssistant, setup_integration: MockConfigEnt
 async def test_yaml_is_not_supported(hass: HomeAssistant) -> None:
     """The integration is set up from the UI only; an empty YAML block is harmless."""
     assert await async_setup_component(hass, DOMAIN, {})
+
+
+async def test_no_deprecated_via_device(hass: HomeAssistant, setup_integration: MockConfigEntry) -> None:
+    """Recent Home Assistant refuses DeviceInfo's via_device: the hosts are linked through the registry instead."""
+    from custom_components.nagweb.entity import host_device, server_device
+
+    coordinator = setup_integration.runtime_data
+    assert "via_device" not in dict(host_device(coordinator, "nas"))
+    assert "via_device" not in dict(server_device(coordinator))
+    dev_reg = dr.async_get(hass)
+    server = dev_reg.async_get_device(identifiers={(DOMAIN, setup_integration.entry_id)})
+    for host in ("nas", "garage-cam"):
+        dev = dev_reg.async_get_device(identifiers={(DOMAIN, f"{setup_integration.entry_id}|{host}")})
+        assert dev.via_device_id == server.id

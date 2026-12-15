@@ -16,7 +16,7 @@ from homeassistant.helpers.typing import ConfigType
 from .api import NagwebClient, build_ssl
 from .const import CONF_CA_PEM, DOMAIN
 from .coordinator import NagwebConfigEntry, NagwebCoordinator
-from .entity import SEP, host_device_id, parse_unique_id
+from .entity import SEP, host_device_id, parse_unique_id, server_device_fields
 from .services import async_setup_services
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -45,6 +45,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: NagwebConfigEntry) -> bo
     coordinator = NagwebCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    # The server's device first: every host's device is linked to it (entity.link_to_server).
+    dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **server_device_fields(coordinator))
 
     @callback
     def _remove_gone() -> None:

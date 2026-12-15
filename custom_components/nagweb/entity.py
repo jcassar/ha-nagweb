@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -15,10 +17,10 @@ from .coordinator import NagwebCoordinator
 SEP = "|"
 
 
-def server_device(coordinator: NagwebCoordinator) -> DeviceInfo:
-    """The Nagios server itself: the summary entities, and the parent of every host."""
+def server_device_fields(coordinator: NagwebCoordinator) -> dict[str, Any]:
+    """The Nagios server's device, as keyword arguments (for DeviceInfo and the device registry alike)."""
     entry = coordinator.config_entry
-    return DeviceInfo(
+    return dict(
         identifiers={(DOMAIN, entry.entry_id)},
         name=entry.title,
         manufacturer="Nagios Core",
@@ -29,13 +31,19 @@ def server_device(coordinator: NagwebCoordinator) -> DeviceInfo:
     )
 
 
+def server_device(coordinator: NagwebCoordinator) -> DeviceInfo:
+    """The Nagios server itself: the summary entities, and the parent of every host."""
+    return DeviceInfo(**server_device_fields(coordinator))
+
+
 def host_device_id(entry_id: str, host: str) -> str:
     """The device identifier of a Nagios host."""
     return f"{entry_id}{SEP}{host}"
 
 
 def host_device(coordinator: NagwebCoordinator, host: str) -> DeviceInfo:
-    """A Nagios host: its own entities and its services'."""
+    """A Nagios host: its own entities and its services'. It is linked to the server's device once it exists
+    (link_to_server): DeviceInfo's via_device is refused by recent Home Assistant versions."""
     row = coordinator.data.hosts.get(host, {}) if coordinator.data else {}
     entry_id = coordinator.config_entry.entry_id
     return DeviceInfo(
@@ -43,7 +51,6 @@ def host_device(coordinator: NagwebCoordinator, host: str) -> DeviceInfo:
         name=host,
         manufacturer="Nagios Core",
         model=row.get("alias") or "Nagios host",
-        via_device=(DOMAIN, entry_id),
         configuration_url=f"{coordinator.client.url}/host?name={quote(host, safe='')}",
     )
 
@@ -101,6 +108,17 @@ class NagwebObjectEntity(CoordinatorEntity[NagwebCoordinator]):
         assert uid is not None
         self.coordinator.targets[uid] = (self.host, self.service)
         self.async_on_remove(lambda: self.coordinator.targets.pop(uid, None))
+        if self.registry_entry and self.registry_entry.device_id:
+            link_to_server(self.hass, self.coordinator, self.registry_entry.device_id)
+
+
+def link_to_server(hass: HomeAssistant, coordinator: NagwebCoordinator, device_id: str) -> None:
+    """Shows a host's device as connected through the Nagios server's device."""
+    dev_reg = dr.async_get(hass)
+    server = dev_reg.async_get_device(identifiers={(DOMAIN, coordinator.config_entry.entry_id)})
+    device = dev_reg.async_get(device_id)
+    if server and device and device.id != server.id and device.via_device_id != server.id:
+        dev_reg.async_update_device(device.id, via_device_id=server.id)
 
 
 def parse_unique_id(unique_id: str) -> tuple[str, str, str, str] | None:
