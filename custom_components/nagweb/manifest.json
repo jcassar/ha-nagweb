@@ -19,5 +19,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/jcassar/ha-nagweb/issues",
   "requirements": [],
-  "version": "1.1.0b1"
+  "version": "1.1.0"
 }
