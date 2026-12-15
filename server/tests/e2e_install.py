@@ -131,11 +131,17 @@ async def main() -> None:
             if val != "check_external_commands=1":
                 sh("sudo sed -i 's/^check_external_commands=.*/check_external_commands=1/' /etc/nagios4/nagios.cfg"
                    " && sudo systemctl restart nagios4")
-            check("nagweb-api" in r.stdout and "(" in r.stdout, "step 2: id shows nagweb-api's groups")
+            groups = re.findall(r"\d+\(([^)]+)\)", r.stdout.split("groups=")[-1]) if "groups=" in r.stdout else []
+            check(len([g for g in groups if g != "nagweb-api"]) >= 1, f"step 2: nagweb-api joined Nagios's groups {groups}")
+            check("Permission denied" not in r.stderr, "step 2 runs without Permission denied")
 
     print("\n== The service ==")
     check(sh("systemctl is-active nagweb-api", quiet=True).stdout.strip() == "active", "nagweb-api is active")
-    check("hosts" in outputs[3] and "services" in outputs[3], "step 4: check shows the hosts and services it reads")
+    m = re.search(r"^\{.*?^\}", outputs[3], re.S | re.M)
+    report = json.loads(m.group(0)) if m else {}
+    check(report.get("error") is None, f"step 4: check reports no error ({report.get('error')})")
+    check(report.get("hosts", 0) >= 1 and report.get("services", 0) >= 1,
+          f"step 4: check reads the hosts and services ({report.get('hosts')} / {report.get('services')})")
     tokens = re.findall(r"nagweb_[A-Za-z0-9_-]{20,}", outputs[3])
     check(len(tokens) == 1, "step 4: token add printed one token")
     if not tokens:
@@ -255,7 +261,13 @@ def _no_verify():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except Exception as err:  # noqa: BLE001
+        import traceback  # noqa: PLC0415
+
+        traceback.print_exc()
+        check(False, f"the test stopped: {type(err).__name__}: {err}")
     print("\nnagweb-api's journal:")
     sh("sudo journalctl -u nagweb-api --no-pager -n 30")
     if failures:

@@ -42,13 +42,14 @@ Edit `/etc/nagweb-api/nagweb-api.env`: put the Nagios server's own address in `N
 
 Nagios must accept external commands: `check_external_commands=1` in `nagios.cfg`. nagweb-api's user joins
 the groups that own Nagios's status files, its command pipe and the pipe's folder (`www-data` or `nagios` with the
-`nagios4` package, `nagcmd` with a source install), and no other:
+`nagios4` package, `nagcmd` with a source install), and no other. Those files are in a folder other users cannot
+read, hence `sudo stat`:
 
 ```bash
 cfg=/etc/nagios4/nagios.cfg     # or /usr/local/nagios/etc/nagios.cfg
 val() { grep "^$1=" "$cfg" | cut -d= -f2; }
 for f in "$(val status_file)" "$(val object_cache_file)" "$(val command_file)" "$(dirname "$(val command_file)")"; do
-  g=$(stat -c %G "$f") && [ "$g" != root ] && sudo usermod -aG "$g" nagweb-api
+  g=$(sudo stat -c %G "$f") && [ "$g" != root ] && sudo usermod -aG "$g" nagweb-api
 done
 id nagweb-api
 ```
@@ -83,7 +84,8 @@ sudo -u nagweb-api python3 -I /opt/nagweb-api/nagweb_api.py check
 sudo -u nagweb-api python3 -I /opt/nagweb-api/nagweb_api.py token add homeassistant --role operator
 ```
 
-`check` shows which Nagios files it found and how many hosts and services it reads. `token add` prints the token
+`check` shows which Nagios files it found and how many hosts and services it reads. An `error` such as
+*Permission denied* there means step 2 is missing a group: rerun it, then `sudo systemctl restart nagweb-api`. `token add` prints the token
 once: copy it into Home Assistant now. Then continue with [the integration's setup](installation.md#3-set-it-up).
 
 ## Tokens
