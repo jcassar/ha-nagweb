@@ -1,4 +1,4 @@
-"""A small client for the Nagios Web UI's token API (/api/v1/)."""
+"""A small client for the nagweb token API (/api/v1/): nagweb-api, or the Nagios Web UI 1.3 or later."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ class NagwebClient:
             raise NagwebAuthError("the API token was refused")
         if status != 200 or not isinstance(data, dict) or "hosts" not in data:
             raise NagwebConnectionError(
-                f"unexpected answer (HTTP {status}): is this the Nagios Web UI 1.3 or later?"
+                f"unexpected answer (HTTP {status}): is this nagweb-api, or the Nagios Web UI 1.3 or later?"
             )
         return data
 

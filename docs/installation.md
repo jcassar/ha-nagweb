@@ -1,13 +1,13 @@
 # Installation and setup
 
-## 1. On the Nagios server: an API token
+## 1. On the Nagios server: the API and a token
 
-The Nagios Web UI must be version 1.3 or later. On the server, make a token for Home Assistant. It is printed only
-once, so copy it:
+The integration talks to a small API on the Nagios server. Install **nagweb-api**, one Python file with nothing
+else to install: [the server guide](server.md) takes about ten minutes and ends with a token. It is printed only
+once, so copy it.
 
-```bash
-sudo -u nagweb NAGWEB_DATA=/var/lib/nagweb /opt/nagweb/venv/bin/python -I -m app token add homeassistant --role operator
-```
+Already running the Nagios Web UI 1.3 or later? It has the same API built in: make the token with its own
+`token add` command and skip nagweb-api.
 
 Use `--role viewer` to get the entities without the actions. `token list` shows the tokens and `token del
 homeassistant` revokes this one (Home Assistant then asks for a new one).
@@ -26,16 +26,20 @@ By hand: copy `custom_components/nagweb` into your Home Assistant's `config/cust
 
 | Field | What to enter |
 |---|---|
-| URL | The Web UI's address with its path, for example `https://192.168.103.52/nagios4` |
+| URL | nagweb-api's address, for example `https://192.168.1.10:8781`. The Nagios Web UI's, with its path, for example `https://192.168.1.10/nagios4`. |
 | API token | The token from step 1 (it starts with `nagweb_`) |
 | Verify the certificate | Leave on |
-| Certificate authority (PEM) | The Web UI's own CA certificate: the contents of `/etc/nagweb/tls/ca.pem` on the Nagios server, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`. Leave empty when the certificate comes from a public authority. |
+| Certificate authority (PEM) | nagweb-api's `cert.pem` (or the Web UI's `ca.pem`), from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`. Leave empty when the certificate comes from a public authority. |
 
-The address must be one the Web UI answers to (its `NAGWEB_PUBLIC_HOST`) and one its certificate covers: the
-address, `nagios` or `nagios.local`. The Home Assistant server must be on the LAN: the Web UI refuses other
-networks.
+The address must be one the server answers to (its `NAGWEB_PUBLIC_HOST`) and one its certificate covers. The Home
+Assistant server must be on the LAN: the server refuses other networks.
 
 Later changes: **⋮ → Reconfigure** on the integration changes the address or the certificate settings. A
 refused token (deleted or replaced on the server) starts a **re-authentication** that asks for a new one.
+
+## 4. A dashboard (optional)
+
+[A ready-made dashboard](dashboard.md): the counts, the problems that need attention, and every host with its
+services.
 
 [← Back to the README](../README.md)

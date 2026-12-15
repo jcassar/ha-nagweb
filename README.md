@@ -45,9 +45,10 @@ comment, plan an hour of downtime before you reboot the router, or turn the noti
 From a dashboard button, a script or an automation.
 [Actions](https://github.com/jcassar/ha-nagweb/blob/main/docs/actions.md)
 
-**🔒 It goes through the front door.** It talks to the
-[Nagios Web UI](https://github.com/jcassar/csi-nagios-web-ui) with its own API token, over HTTPS, on your LAN. It
-never touches Nagios's files. The Web UI checks every command and writes it to its audit log, under the token's name.
+**🔒 It goes through the front door.** It talks to
+[nagweb-api](https://github.com/jcassar/ha-nagweb/blob/main/docs/server.md), one small file on your Nagios server
+with nothing else to install, with its own API token, over HTTPS, on your LAN. The server checks every command
+and writes it to its audit log, under the token's name.
 [Security](https://github.com/jcassar/ha-nagweb/blob/main/docs/security.md)
 
 ## Safe to try
@@ -62,19 +63,18 @@ never touches Nagios's files. The Web UI checks every command and writes it to i
 
 ## Get it
 
-You need Home Assistant 2026.2 or newer, and the
-[Nagios Web UI](https://github.com/jcassar/csi-nagios-web-ui) 1.3 or newer in front of your Nagios Core.
+You need Home Assistant 2026.2 or newer, Nagios Core 4, and Python 3.10 or newer on the Nagios server.
 
 [![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jcassar&repository=ha-nagweb&category=integration)
 
-1. **Make a token** on the Nagios server (it is shown only once, copy it):
+1. **On the Nagios server**, install [nagweb-api](https://github.com/jcassar/ha-nagweb/blob/main/docs/server.md)
+   and make a token (it is shown only once, copy it):
    ```bash
-   sudo -u nagweb NAGWEB_DATA=/var/lib/nagweb /opt/nagweb/venv/bin/python -I -m app token add homeassistant --role operator
+   sudo -u nagweb-api python3 -I /opt/nagweb-api/nagweb_api.py token add homeassistant --role operator
    ```
 2. **Install** Nagios Web UI from the Marketplace of your Home Assistant, and restart Home Assistant.
-3. **Add the integration**: Settings → Devices & services → Add integration → **Nagios Web UI**. Enter the Web
-   UI's address (for example `https://192.168.103.52/nagios4`), the token, and its CA certificate
-   (`/etc/nagweb/tls/ca.pem` on the server).
+3. **Add the integration**: Settings → Devices & services → Add integration → **Nagios Web UI**. Enter the
+   server's address (for example `https://192.168.1.10:8781`), the token, and its certificate (`cert.pem`).
 
 Done. Your hosts are in Settings → Devices & services → Nagios Web UI.
 [Installation and setup, step by step](https://github.com/jcassar/ha-nagweb/blob/main/docs/installation.md)
@@ -86,7 +86,10 @@ Done. Your hosts are in Settings → Devices & services → Nagios Web UI.
 - **Documentation:** [entities](https://github.com/jcassar/ha-nagweb/blob/main/docs/entities.md),
   [actions](https://github.com/jcassar/ha-nagweb/blob/main/docs/actions.md),
   [installation](https://github.com/jcassar/ha-nagweb/blob/main/docs/installation.md),
+  [dashboard](https://github.com/jcassar/ha-nagweb/blob/main/docs/dashboard.md),
   [security](https://github.com/jcassar/ha-nagweb/blob/main/docs/security.md).
-- **The server side:** the [Nagios Web UI](https://github.com/jcassar/csi-nagios-web-ui) and its token API.
+- **The server side:** [nagweb-api](https://github.com/jcassar/ha-nagweb/blob/main/docs/server.md), in
+  [`server/`](https://github.com/jcassar/ha-nagweb/tree/main/server). Running the Nagios Web UI 1.3 or later? It
+  has the same API built in.
 - **Contributing:** start with the [development guide](https://github.com/jcassar/ha-nagweb/blob/main/docs/development.md).
 - **License:** [MIT](https://github.com/jcassar/ha-nagweb/blob/main/LICENSE).

@@ -34,3 +34,19 @@ jobs:
       - run: pip install ${{ matrix.harness }}
       - run: pip show homeassistant | head -2
       - run: pytest --cov --cov-report=term-missing --cov-fail-under=95
+
+  server:
+    name: nagweb-api (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # Standard library only: pytest is the one package the tests need.
+      - run: pip install pytest
+      - run: pytest server/tests -q -o addopts="" -p no:cacheprovider

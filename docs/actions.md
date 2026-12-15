@@ -22,6 +22,6 @@ data:
   sticky: true
 ```
 
-A refused command (no problem to acknowledge, an unknown host) raises an error with the Web UI's reason.
+A refused command (no problem to acknowledge, an unknown host) raises an error with the server's reason.
 
 [← Back to the README](../README.md)

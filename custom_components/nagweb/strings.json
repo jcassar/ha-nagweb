@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Nagios Web UI",
-        "description": "Connect to a Nagios Web UI (1.3 or later). On the Nagios server, make an API token with `python -m app token add homeassistant --role operator` (a `viewer` token reads only; the actions need an `operator` token).",
+        "description": "Connect to nagweb-api (the small server in this integration's repository) or to a Nagios Web UI 1.3 or later. On the Nagios server, make an API token with `token add homeassistant --role operator` (a `viewer` token reads only; the actions need an `operator` token).",
         "data": {
           "url": "URL",
           "api_token": "API token",
@@ -11,20 +11,20 @@
           "ca_pem": "Certificate authority (PEM)"
         },
         "data_description": {
-          "url": "The Nagios Web UI's address, with its path, for example https://192.168.103.52/nagios4",
-          "api_token": "The token printed by `python -m app token add` (it starts with nagweb_).",
+          "url": "The server's address, with its path if it has one: for example https://192.168.1.10:8781 (nagweb-api) or https://192.168.1.10/nagios4 (Nagios Web UI)",
+          "api_token": "The token printed by `token add` on the Nagios server (it starts with nagweb_).",
           "verify_ssl": "Leave on. Turn off only to test: the connection is then open to impersonation.",
-          "ca_pem": "The Nagios Web UI's own CA certificate (the contents of /etc/nagweb/tls/ca.pem), when its certificate is not signed by a public authority."
+          "ca_pem": "The server's own certificate or CA in PEM form (for nagweb-api, the contents of its cert.pem), when it is not signed by a public authority."
         }
       },
       "reauth_confirm": {
         "title": "New API token",
-        "description": "The Nagios Web UI at {url} refused the API token. Enter a new one.",
+        "description": "The server at {url} refused the API token. Enter a new one.",
         "data": {
           "api_token": "API token"
         },
         "data_description": {
-          "api_token": "The token printed by `python -m app token add` (it starts with nagweb_)."
+          "api_token": "The token printed by `token add` on the Nagios server (it starts with nagweb_)."
         }
       },
       "reconfigure": {
@@ -36,9 +36,9 @@
           "ca_pem": "Certificate authority (PEM)"
         },
         "data_description": {
-          "url": "The Nagios Web UI's address, with its path, for example https://192.168.103.52/nagios4",
+          "url": "The server's address, with its path if it has one: for example https://192.168.1.10:8781 (nagweb-api) or https://192.168.1.10/nagios4 (Nagios Web UI)",
           "verify_ssl": "Leave on. Turn off only to test: the connection is then open to impersonation.",
-          "ca_pem": "The Nagios Web UI's own CA certificate (the contents of /etc/nagweb/tls/ca.pem), when its certificate is not signed by a public authority."
+          "ca_pem": "The server's own certificate or CA in PEM form (for nagweb-api, the contents of its cert.pem), when it is not signed by a public authority."
         }
       }
     },
@@ -46,13 +46,13 @@
       "invalid_url": "Enter an http:// or https:// address.",
       "invalid_ca": "The certificate authority is not a valid PEM certificate.",
       "invalid_auth": "The API token was refused.",
-      "ssl_error": "The server's certificate was refused. Paste the Nagios Web UI's CA certificate, or check the address matches the certificate.",
-      "host_not_allowed": "The Nagios Web UI does not answer to this name or address: use one in its NAGWEB_PUBLIC_HOST setting.",
-      "cannot_connect": "Cannot reach the Nagios Web UI's API at this address (version 1.3 or later is needed).",
+      "ssl_error": "The server's certificate was refused. Paste the server's certificate (nagweb-api's cert.pem, or the Web UI's ca.pem), or check the address matches the certificate.",
+      "host_not_allowed": "The server does not answer to this name or address: use one in its NAGWEB_PUBLIC_HOST setting.",
+      "cannot_connect": "Cannot reach the API at this address: nagweb-api, or the Nagios Web UI 1.3 or later, is needed.",
       "unknown": "Unexpected error."
     },
     "abort": {
-      "already_configured": "This Nagios Web UI is already set up.",
+      "already_configured": "This server is already set up.",
       "reauth_successful": "The new token works.",
       "reconfigure_successful": "The settings were changed."
     }
@@ -126,10 +126,10 @@
   },
   "exceptions": {
     "invalid_auth": {
-      "message": "The Nagios Web UI refused the API token."
+      "message": "The server refused the API token."
     },
     "cannot_connect": {
-      "message": "Cannot read the Nagios Web UI: {error}"
+      "message": "Cannot read the Nagios server's API: {error}"
     },
     "invalid_ca": {
       "message": "The stored certificate authority is not a valid PEM certificate: reconfigure the integration."
@@ -138,7 +138,7 @@
       "message": "{entity_id} is not an entity of the Nagios Web UI integration."
     },
     "not_loaded": {
-      "message": "The Nagios Web UI of {entity_id} is not loaded."
+      "message": "The Nagios server of {entity_id} is not loaded."
     },
     "not_a_host_or_service": {
       "message": "{entity_id} is not a host's or a service's entity."
@@ -147,7 +147,7 @@
       "message": "The API token {name} is a viewer token: actions need an operator token."
     },
     "command_refused": {
-      "message": "Nagios Web UI refused the command for {target}: {error}"
+      "message": "The Nagios server refused the command for {target}: {error}"
     },
     "command_failed": {
       "message": "Could not send the command for {target}: {error}"

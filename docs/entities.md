@@ -8,7 +8,7 @@
 | Service problems, Unhandled service problems | Services WARNING, CRITICAL or UNKNOWN; *unhandled*: not acknowledged, not in downtime, and their host is up |
 | Services critical, warning, unknown | Counts per state |
 | Hosts, Services (diagnostic) | How many Nagios monitors |
-| Status not updating (diagnostic) | On when Nagios has stopped updating its status, or the Web UI cannot read it |
+| Status not updating (diagnostic) | On when Nagios has stopped updating its status, or the server cannot read it |
 
 **One device per Nagios host** (under the server's device), with:
 
