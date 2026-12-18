@@ -224,3 +224,22 @@ async def test_reconfigure_errors_and_duplicate(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_reconfigure_new_token(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, status: dict, config_entry: MockConfigEntry
+) -> None:
+    """A token typed in reconfigure is checked against the server and replaces the stored one."""
+    config_entry.add_to_hass(hass)
+    aioclient_mock.get(STATUS_URL, json=status)
+    result = await config_entry.start_reconfigure_flow(hass)
+    token_key = next(k for k in result["data_schema"].schema if k == CONF_API_TOKEN)
+    assert token_key.default() == ""  # the stored token is never put in the form
+    with patch("custom_components.nagweb.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_URL: URL, CONF_VERIFY_SSL: True, CONF_CA_PEM: "", CONF_API_TOKEN: " nagweb_rotated "},
+        )
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_API_TOKEN] == "nagweb_rotated"
+    assert aioclient_mock.mock_calls[-1][3]["Authorization"] == "Bearer nagweb_rotated"

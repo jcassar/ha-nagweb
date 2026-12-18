@@ -131,11 +131,16 @@ class NagwebConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """A new URL or certificate setting (the token is kept)."""
+        """A new URL, certificate setting or token (an empty token keeps the current one)."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = _clean({**entry.data, **user_input})
+            new = dict(user_input)
+            if not str(new.get(CONF_API_TOKEN) or "").strip():
+                new.pop(CONF_API_TOKEN, None)
+            else:
+                new[CONF_API_TOKEN] = str(new[CONF_API_TOKEN]).strip()
+            data = _clean({**entry.data, **new})
             uid = data[CONF_URL].lower()
             if any(
                 e.unique_id == uid and e.entry_id != entry.entry_id
@@ -145,5 +150,8 @@ class NagwebConfigFlow(ConfigFlow, domain=DOMAIN):
             errors, _status = await validate(self.hass, data)
             if not errors:
                 return self.async_update_reload_and_abort(entry, unique_id=uid, data=data)
-        schema = vol.Schema(_server_schema(user_input or entry.data))
+        defaults = {k: v for k, v in (user_input or entry.data).items() if k != CONF_API_TOKEN}
+        schema = vol.Schema(
+            {**_server_schema(defaults), vol.Optional(CONF_API_TOKEN, default=""): TOKEN_SELECTOR}
+        )
         return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)

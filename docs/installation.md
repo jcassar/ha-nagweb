@@ -34,8 +34,10 @@ By hand: copy `custom_components/nagweb` into your Home Assistant's `config/cust
 The address must be one the server answers to (its `NAGWEB_PUBLIC_HOST`) and one its certificate covers. The Home
 Assistant server must be on the LAN: the server refuses other networks.
 
-Later changes: **⋮ → Reconfigure** on the integration changes the address or the certificate settings. A
-refused token (deleted or replaced on the server) starts a **re-authentication** that asks for a new one.
+Later changes, all in the UI, with no YAML: **⋮ → Reconfigure** on the integration changes the address, the
+certificate settings or the API token (leave the token empty to keep it). A refused token (deleted or replaced on
+the server) starts a **re-authentication** that asks for a new one. The integration reloads itself after either;
+Home Assistant does not restart.
 
 ## 4. A dashboard (optional)
 

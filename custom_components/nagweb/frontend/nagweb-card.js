@@ -2,7 +2,11 @@
  *
  *   type: custom:nagweb-card
  *   view: overview        # overview | problems | hosts | services (the page it opens on)
+ *   state: CRITICAL       # optional, on the hosts or services page: only that state
  *   server: ...           # optional: a config entry ID or title, when there are several Nagios servers
+ *   title: ...            # optional: the heading, instead of the server's name
+ *
+ * The dashboard's visual editor sets all of these (nagweb-card-editor, below); YAML works too.
  *
  * The page's address can open it elsewhere: ?nagweb_view=services&nagweb_state=CRITICAL (also nagweb_q for the search,
  * nagweb_host and nagweb_service for one host or service). Other cards link to it that way, the count tiles of the
@@ -153,6 +157,7 @@ class NagwebCard extends HTMLElement {
   getCardSize() { return 12; }
   getGridOptions() { return { columns: "full" }; }
   static getStubConfig() { return { view: "overview" }; }
+  static getConfigElement() { return document.createElement("nagweb-card-editor"); }
 
   // ---------------------------------------------------------------- the data
 
@@ -594,6 +599,79 @@ window.customIcons.nagweb = {
   getIconList: async () => Object.keys(NAGWEB_ICONS).map((name) => ({ name })),
 };
 
+
+// ------------------------------------------------------------------ the visual editor
+
+const VIEW_LABELS = { overview: "Overview", problems: "Problems", hosts: "Hosts", services: "Services" };
+const EDITOR_LABELS = {
+  server: "Nagios server",
+  view: "Opens on",
+  state: "Only this state",
+  title: "Title",
+};
+const EDITOR_HELP = {
+  server: "Needed only when several Nagios servers are set up; empty means the first one.",
+  view: "The page shown when the dashboard opens. Links (?nagweb_view=...) and taps still go to the others.",
+  state: "Filters the list to one state; empty shows them all.",
+  title: "Shown instead of the server's name.",
+};
+
+class NagwebCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = { ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    else this._render();
+  }
+
+  _schema(view) {
+    const schema = [
+      { name: "server", selector: { config_entry: { integration: "nagweb" } } },
+      { name: "view", required: true, selector: { select: { mode: "dropdown",
+        options: Object.entries(VIEW_LABELS).map(([value, label]) => ({ value, label })) } } },
+    ];
+    const states = view === "hosts" ? HOST_STATES : view === "services" ? SVC_STATES : null;
+    if (states) {
+      schema.push({ name: "state", selector: { select: { mode: "dropdown",
+        options: states.map((st) => ({ value: st, label: HELP[st] ? HELP[st].split(":")[0] : st })) } } });
+    }
+    schema.push({ name: "title", selector: { text: {} } });
+    return schema;
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (s) => EDITOR_LABELS[s.name] || s.name;
+      this._form.computeHelper = (s) => EDITOR_HELP[s.name] || "";
+      this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value));
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    const data = { view: "overview", ...this._config };
+    if (data.state) data.state = String(data.state).toUpperCase();
+    this._form.data = data;
+    this._form.schema = this._schema(this._config.view || "overview");
+  }
+
+  _changed(value) {
+    const config = { ...value };   // the form's whole data: a cleared field is left out of it
+    const view = config.view || "overview";
+    const states = view === "hosts" ? HOST_STATES : view === "services" ? SVC_STATES : [];
+    if (!states.includes(config.state)) delete config.state;
+    for (const k of ["server", "state", "title"]) if (config[k] === "" || config[k] == null) delete config[k];
+    this._config = config;
+    this._render();
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+  }
+}
+
+if (!customElements.get("nagweb-card-editor")) customElements.define("nagweb-card-editor", NagwebCardEditor);
 if (!customElements.get("nagweb-card")) {
   customElements.define("nagweb-card", NagwebCard);
   window.customCards = window.customCards || [];
@@ -601,6 +679,7 @@ if (!customElements.get("nagweb-card")) {
     type: "nagweb-card",
     name: "Nagios",
     description: "The Nagios Web UI's overview, problems, hosts and services, with the commands.",
+    preview: true,
     documentationURL: "https://github.com/jcassar/ha-nagweb/blob/main/docs/dashboard.md",
   });
 }

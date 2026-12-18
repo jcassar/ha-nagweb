@@ -18,9 +18,24 @@ the server's audit log. With a viewer token the card only reads.
 
 ## The card alone
 
+**Add card** → **Nagios** (or search for "Nagios"). The card picker shows it with a live preview, and its editor
+sets every option with no YAML:
+
+![The Nagios card's editor: the Nagios server, the page it opens on, a state filter and the title, next to the card's live preview.](https://raw.githubusercontent.com/jcassar/ha-nagweb/main/images/screenshot_card_editor.png)
+
+| Option | What it does |
+| --- | --- |
+| Nagios server | Which server, when several are set up; the first one otherwise. |
+| Opens on | The page shown when the dashboard opens: Overview, Problems, Hosts or Services. |
+| Only this state | On Hosts or Services: show only one state (Critical, Down...). |
+| Title | The heading, instead of the server's name. |
+
+The same in YAML (**Show code editor**, or a dashboard in YAML mode):
+
 ```yaml
 type: custom:nagweb-card
 view: overview      # the tab it opens on: overview, problems, hosts or services
+# state: CRITICAL                 # on hosts or services: only this state
 # server: Nagios (192.168.1.10)   # with several Nagios servers: the entry's title (or ID); the first one otherwise
 # title: Nagios                   # the card's title; the entry's title otherwise
 ```

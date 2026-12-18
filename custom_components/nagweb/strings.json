@@ -29,16 +29,18 @@
       },
       "reconfigure": {
         "title": "Nagios Web UI",
-        "description": "Change the address or the certificate settings. The API token is kept.",
+        "description": "Change the address, the certificate settings or the API token.",
         "data": {
           "url": "URL",
           "verify_ssl": "Verify the certificate",
-          "ca_pem": "Certificate authority (PEM)"
+          "ca_pem": "Certificate authority (PEM)",
+          "api_token": "New API token"
         },
         "data_description": {
           "url": "The server's address, with its path if it has one: for example https://192.168.1.10:8781 (nagweb-api) or https://192.168.1.10/nagios4 (Nagios Web UI)",
           "verify_ssl": "Leave on. Turn off only to test: the connection is then open to impersonation.",
-          "ca_pem": "The server's own certificate or CA in PEM form (for nagweb-api, the contents of its cert.pem), when it is not signed by a public authority."
+          "ca_pem": "The server's own certificate or CA in PEM form (for nagweb-api, the contents of its cert.pem), when it is not signed by a public authority.",
+          "api_token": "Leave empty to keep the current token. To change it, make one with `token add` on the Nagios server (it starts with nagweb_)."
         }
       }
     },

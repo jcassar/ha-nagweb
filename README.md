@@ -48,7 +48,8 @@ From a dashboard button, a script or an automation.
 **📋 The Nagios pages in a dashboard card.** The **Nagios** card comes with the integration: the overview, the
 problems, the hosts and the services, as tables that look like the Nagios Web UI. You get state pills, ACK, HOST
 DOWN and NOTIF OFF flags, the plugin's output, and filters. Tap a row for its page and its commands. Tap "Critical"
-and you see *which* services are critical, not just how many.
+and you see *which* services are critical, not just how many. Add it and set it up from the dashboard's visual
+editor; no YAML needed.
 [Dashboard](https://github.com/jcassar/ha-nagweb/blob/main/docs/dashboard.md)
 
 **🔒 It goes through the front door.** It talks to
