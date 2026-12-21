@@ -485,17 +485,17 @@ class NagwebCard extends HTMLElement {
   }
 }
 
-/* The Nagios Web UI's look: blue table heads, state pills in the Nagios colours, a coloured edge on problem rows. */
+/* The Nagios Web UI's look: blue table heads, state pills in the Nagios colors, a colored edge on problem rows. */
 const STYLE = `
 :host { display: block; }
 ha-card { --blue: #085DAD; --blue-ink: #085DAD; --green: #8CC739; --green-ink: #4c7f12;
-  --ink: #222222; --body: #333333; --grey: #5f6670; --faint: #8b929b; --rule: #E5E5E5; --mist: #E8ECF5; --pale: #F7F9FC;
+  --ink: #222222; --body: #333333; --gray: #5f6670; --faint: #8b929b; --rule: #E5E5E5; --mist: #E8ECF5; --pale: #F7F9FC;
   --card: #ffffff; --field: #ffffff; --warn: #9a5b00; --warn-bg: #fff3dc; --warn-line: #f0c070; --crit: #c62828;
   --crit-bg: #fdecea; --crit-line: #ef9a9a; --ok-bg: #eef7e2; --purple: #7a4fb0;
   --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
   background: var(--card); color: var(--body); font: 14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   overflow: hidden; }
-ha-card.dark { --blue-ink: #7fb2ec; --green-ink: #a6d86a; --ink: #e8eaee; --body: #d5d9df; --grey: #a3abb6; --faint: #78808b;
+ha-card.dark { --blue-ink: #7fb2ec; --green-ink: #a6d86a; --ink: #e8eaee; --body: #d5d9df; --gray: #a3abb6; --faint: #78808b;
   --rule: #2c3138; --mist: #1d2530; --pale: #151a21; --card: #151a21; --field: #0f1318; --warn: #f2b45a; --warn-bg: #2d2414;
   --warn-line: #7a5a22; --crit: #ff8a80; --crit-bg: #331a1a; --crit-line: #7a3030; --ok-bg: #1b2a12; }
 * { box-sizing: border-box; }
@@ -503,10 +503,10 @@ button, input, select { font: inherit; color: inherit; }
 h1, h2 { color: var(--blue-ink); margin: 0; line-height: 1.25; }
 h2 { font-size: 15px; }
 a { color: var(--blue-ink); }
-.mono { font-family: var(--mono); } .muted { color: var(--grey); } .small { font-size: 12px; } .nw { white-space: nowrap; }
+.mono { font-family: var(--mono); } .muted { color: var(--gray); } .small { font-size: 12px; } .nw { white-space: nowrap; }
 header.top { border-bottom: 1px solid var(--rule); }
 .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; }
-.head .t { margin-right: auto; min-width: 0; } .head h1 { font-size: 18px; } .head .sub { font-size: 12px; color: var(--grey); }
+.head .t { margin-right: auto; min-width: 0; } .head h1 { font-size: 18px; } .head .sub { font-size: 12px; color: var(--gray); }
 .strip { padding: 6px 16px 8px; border-top: 1px solid var(--rule); font-size: 13px; }
 .strip.stale { background: var(--crit-bg); } .strip .v.bad { color: var(--crit); font-weight: 600; }
 main { padding: 14px 16px 16px; container-type: inline-size; }
@@ -519,11 +519,11 @@ main { padding: 14px 16px 16px; container-type: inline-size; }
 .seg .btn { border-radius: 0; margin-left: -1px; }
 .seg .btn:first-child { border-radius: 7px 0 0 7px; margin-left: 0; } .seg .btn:last-child { border-radius: 0 7px 7px 0; }
 .pagehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin: 2px 0 12px; }
-.pagehead h1 { font-size: 20px; } .pagehead .sub { color: var(--grey); font-size: 13px; }
+.pagehead h1 { font-size: 20px; } .pagehead .sub { color: var(--gray); font-size: 13px; }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 h2.sec { margin: 18px 0 8px; }
 .hint { font-size: 12px; color: var(--faint); }
-.empty { color: var(--grey); padding: 18px; text-align: center; }
+.empty { color: var(--gray); padding: 18px; text-align: center; }
 .msg, .err { margin: 0 0 12px; font-size: 13px; padding: 8px 12px; border-radius: 8px; }
 .msg { background: var(--ok-bg); color: var(--green-ink); }
 .err { background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-line); }
@@ -532,7 +532,7 @@ h2.sec { margin: 18px 0 8px; }
   text-decoration: none; display: block; }
 a.tile:hover { border-color: var(--blue-ink); }
 .tile .n { font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.tile .l { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--grey); }
+.tile .l { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--gray); }
 .tile.DOWN, .tile.CRITICAL { border-top-color: var(--crit); } .tile.WARNING { border-top-color: #e0a100; }
 .tile.UNREACHABLE, .tile.UNKNOWN { border-top-color: var(--purple); } .tile.UP, .tile.OK { border-top-color: var(--green); }
 .tile.PENDING { border-top-color: var(--faint); }
@@ -550,7 +550,7 @@ th[title] { cursor: help; text-decoration: underline dotted rgba(255,255,255,.6)
 .state.WARNING { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
 .state.CRITICAL, .state.DOWN { background: var(--crit); color: #fff; }
 .state.UNREACHABLE, .state.UNKNOWN { background: var(--purple); color: #fff; }
-.state.PENDING { background: var(--mist); color: var(--grey); }
+.state.PENDING { background: var(--mist); color: var(--gray); }
 tr.p-CRITICAL td:first-child, tr.p-DOWN td:first-child { box-shadow: inset 4px 0 var(--crit); }
 tr.p-WARNING td:first-child { box-shadow: inset 4px 0 #e0a100; }
 tr.p-UNKNOWN td:first-child, tr.p-UNREACHABLE td:first-child { box-shadow: inset 4px 0 var(--purple); }
@@ -569,9 +569,9 @@ input[type="search"] { min-width: 220px; }
 .panel { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; min-width: 0; margin-bottom: 12px; }
 .grid .panel { margin-bottom: 0; }
 .panel > header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.panel > header .sub { color: var(--grey); font-size: 12px; }
+.panel > header .sub { color: var(--gray); font-size: 12px; }
 table.kv { border-collapse: collapse; width: 100%; font-size: 13px; }
-table.kv.plain th { background: none; color: var(--grey); font-weight: 500; padding: 3px 12px 3px 0; white-space: nowrap; width: 1%; text-align: left; vertical-align: top; }
+table.kv.plain th { background: none; color: var(--gray); font-weight: 500; padding: 3px 12px 3px 0; white-space: nowrap; width: 1%; text-align: left; vertical-align: top; }
 table.kv td { padding: 3px 0; }
 pre { font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-all; background: var(--pale);
   border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; margin: 6px 0; color: var(--ink); }
@@ -583,12 +583,12 @@ details.cmd[open] { flex-basis: 100%; }
 details.cmd[open] > summary { background: var(--blue); border-color: var(--blue); color: #fff; display: inline-block; }
 details.cmd form { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; margin-top: 6px; background: var(--pale); }
 details.cmd input[type="text"] { width: 100%; }
-label.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--grey); margin: 8px 0; }
+label.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--gray); margin: 8px 0; }
 label.c { display: inline-flex; align-items: center; gap: 6px; margin: 3px 14px 3px 0; color: var(--body); }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
 `;
 
-/* The nagweb icon as an icon set, for a dashboard's or a card's icon: nagweb:logo. One colour, as every icon in
+/* The nagweb icon as an icon set, for a dashboard's or a card's icon: nagweb:logo. One color, as every icon in
    Home Assistant, which follows the theme: the screen, the monitoring pulse with its bolt, the plug and the stand. */
 const NAGWEB_ICONS = {
   logo: "M1.96,3.04 1.56,3.36 1.24,3.76 1.00,4.21 0.85,4.69 0.80,5.20 0.80,16.00 0.85,16.51 1.00,16.99 1.24,17.44 1.56,17.84 1.96,18.16 2.41,18.40 2.89,18.55 3.40,18.60 10.20,18.60 10.20,20.00 7.60,20.00 7.22,20.08 6.89,20.29 6.68,20.62 6.60,21.00 6.68,21.38 6.89,21.71 7.04,21.83 7.40,21.98 7.60,22.00 16.40,22.00 16.60,21.98 16.96,21.83 17.23,21.56 17.38,21.20 17.38,20.80 17.23,20.44 17.11,20.29 16.78,20.08 16.40,20.00 13.80,20.00 13.80,18.60 17.05,18.60 17.05,17.85 17.11,17.55 17.26,17.27 17.40,17.12 17.56,17.00 10.53,17.00 14.67,11.30 17.00,11.30 17.23,11.24 17.41,11.09 17.56,10.87 17.93,11.87 18.02,12.03 18.17,12.14 18.34,12.20 18.52,12.18 18.69,12.11 18.82,11.98 19.27,11.30 20.40,11.30 20.59,11.26 20.75,11.15 20.86,10.99 20.90,10.80 20.86,10.61 20.75,10.45 20.59,10.34 20.40,10.30 19.00,10.30 18.84,10.33 18.70,10.40 18.53,10.60 18.17,9.63 18.08,9.47 17.94,9.36 17.76,9.30 17.58,9.31 17.42,9.39 17.29,9.51 16.74,10.30 15.39,10.30 15.90,9.60 14.10,9.60 16.40,4.60 12.20,4.60 10.08,10.30 9.10,10.30 8.93,10.33 8.78,10.42 8.67,10.55 8.44,10.95 7.88,9.15 7.78,8.98 7.63,8.86 7.45,8.80 7.25,8.82 7.08,8.91 6.96,9.06 6.30,10.30 3.60,10.30 3.41,10.34 3.25,10.45 3.14,10.61 3.10,10.80 3.14,10.99 3.25,11.15 3.41,11.26 3.60,11.30 6.60,11.30 6.78,11.27 6.93,11.18 7.04,11.04 7.28,10.59 7.82,12.35 7.91,12.52 8.06,12.64 8.25,12.70 8.44,12.68 8.61,12.59 8.73,12.45 9.39,11.30 9.71,11.30 9.30,12.40 11.40,12.40 10.09,17.00 3.60,17.00 3.37,16.98 3.14,16.91 2.93,16.80 2.75,16.65 2.60,16.47 2.49,16.26 2.42,16.03 2.40,15.80 2.40,5.40 2.42,5.17 2.49,4.94 2.60,4.73 2.75,4.55 2.93,4.40 3.14,4.29 3.37,4.22 3.60,4.20 20.40,4.20 20.63,4.22 20.86,4.29 21.07,4.40 21.25,4.55 21.40,4.73 21.51,4.94 21.58,5.17 21.60,5.40 21.60,15.80 21.58,16.03 21.51,16.26 21.40,16.47 21.25,16.65 21.07,16.80 20.86,16.91 20.63,16.98 20.43,17.00 20.64,17.16 20.79,17.35 21.90,17.35 22.11,17.39 22.33,17.55 22.41,17.69 22.45,17.83 22.76,17.44 23.00,16.99 23.15,16.51 23.20,16.00 23.20,5.20 23.15,4.69 23.00,4.21 22.76,3.76 22.44,3.36 22.04,3.04 21.59,2.80 21.11,2.65 20.60,2.60 3.40,2.60 2.89,2.65 2.41,2.80ZM20.39,17.80 20.25,17.55 20.00,17.41 18.10,17.40 17.82,17.48 17.68,17.62 17.60,17.90 17.60,19.50 17.68,19.78 17.82,19.92 18.00,19.99 19.90,20.00 20.09,19.96 20.25,19.85 20.36,19.69 20.40,19.50 21.90,19.50 21.90,19.00 20.40,19.00 20.40,18.40 21.90,18.40 21.90,17.90 20.40,17.90Z",

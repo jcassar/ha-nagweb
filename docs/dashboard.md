@@ -3,7 +3,7 @@
 The integration brings its own card, **Nagios** (`custom:nagweb-card`): the Nagios Web UI's pages inside Home
 Assistant, with the same look. Its tabs are **Overview**, **Problems**, **Hosts** and **Services**:
 
-- **The lists:** each list has a state filter and a search box. The problem rows have the coloured edge, the state
+- **The lists:** each list has a state filter and a search box. The problem rows have the colored edge, the state
   pills and the ACK, HOST DOWN, NOTIF OFF, DOWNTIME, SOFT and FLAPPING flags. Each row shows the plugin's output,
   how long it has been in that state, and the last check.
 - **A host or service page:** tap a row to open it. It shows the status and the check details, plus the commands:
@@ -64,9 +64,9 @@ card's Problems tab. The dashboard below uses it for its count tiles.
 Above the card, this dashboard has:
 
 - **Count tiles:** host problems, critical, warning, unknown, unhandled, and the number of services. Each tile gets
-  a coloured top edge when its count is above zero, as in the Web UI. **Tap** a tile and the card below opens on
+  a colored top edge when its count is above zero, as in the Web UI. **Tap** a tile and the card below opens on
   that list, for example the critical services. **Hold** it for the count's history.
-- **A chart of the problems over the last 24 hours:** stacked by state, in the Nagios colours.
+- **A chart of the problems over the last 24 hours:** stacked by state, in the Nagios colors.
 - **A small graph of the unhandled problems over 7 days.**
 
 ### What it needs
@@ -88,7 +88,7 @@ The Nagios card itself needs none of them.
    `sensor.nagios_192_168_1_10_host_problems`. If you put that device in an area, the area's name comes first.
 
 ```yaml
-# The count tiles' look (button-card): the number over a small label, a coloured top edge above zero.
+# The count tiles' look (button-card): the number over a small label, a colored top edge above zero.
 button_card_templates:
   nagweb_tile:
     show_icon: false
