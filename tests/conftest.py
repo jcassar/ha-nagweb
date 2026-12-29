@@ -9,6 +9,16 @@ import pytest
 
 from homeassistant.const import CONF_API_TOKEN, CONF_URL, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant
+try:  # The newest test harness patches habluetooth.util.recover_adapter, which newer habluetooth releases dropped.
+    import habluetooth.util as _habluetooth_util
+
+    if not hasattr(_habluetooth_util, "recover_adapter"):  # pragma: no cover
+        async def _recover_adapter(*args: Any, **kwargs: Any) -> bool:
+            return False
+
+        _habluetooth_util.recover_adapter = _recover_adapter
+except ImportError:  # pragma: no cover
+    pass
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
